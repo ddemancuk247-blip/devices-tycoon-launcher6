@@ -1,0 +1,55 @@
+{
+  "name": "devices-tycoon-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Офіційний лаунчер Devices Tycoon для Windows",
+  "author": "Devices Tycoon",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "yauzl": "^2.10.0"
+  },
+  "devDependencies": {
+    "electron": "^34.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.devicestycoon.launcher",
+    "productName": "Devices Tycoon Launcher",
+    "executableName": "Launcher",
+    "artifactName": "Launcher.${ext}",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!game/**",
+      "!game-staging/**",
+      "!.cache/**",
+      "!install-state.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "portable": {
+      "artifactName": "Launcher.exe"
+    }
+  },
+  "allowScripts": {
+    "electron@34.5.8": true
+  }
+}

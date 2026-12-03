@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Devices Tycoon</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="titlebar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="brand-name">Devices Tycoon</span>
+      </div>
+      <div class="window-controls">
+        <button id="minimize" class="window-btn" type="button" aria-label="Згорнути">
+          <span></span>
+        </button>
+        <button id="close" class="window-btn close" type="button" aria-label="Закрити">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Офіційний лаунчер</p>
+        <h1>Devices Tycoon</h1>
+        <p class="tagline">Створюйте пристрої, наймайте команду і будуйте власну компанію.</p>
+        <div class="versions">
+          <div class="version-pill">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-label">Перевірка оновлень</span>
+          </div>
+          <div class="version-pill muted" id="version-pill">Версія —</div>
+          <div class="version-pill muted" id="local-pill">Не встановлено</div>
+        </div>
+      </section>
+
+      <section class="news-panel">
+        <div class="section-head">
+          <h2>Новини</h2>
+          <span id="news-count"></span>
+        </div>
+        <div id="news-list" class="news-list"></div>
+      </section>
+    </main>
+
+    <footer class="dock">
+      <p id="message" class="message" role="status"></p>
+      <div class="progress-row">
+        <div class="progress-copy">
+          <span id="progress-label">Підключення до сервера оновлень…</span>
+          <span id="progress-detail"></span>
+        </div>
+        <div class="track" aria-hidden="true">
+          <div id="progress-fill" class="fill"></div>
+        </div>
+      </div>
+      <button id="action" class="action" type="button" disabled>Встановити</button>
+    </footer>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
