@@ -6,9 +6,11 @@ jobs:
     steps:
       - name: Get Code
         run: |
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "code.zip"
+          $url = "https://github.com{{ github.ref_name }}.zip"
+          Invoke-WebRequest -Uri $url -OutFile "code.zip"
           Expand-Archive -Path "code.zip" -DestinationPath "extracted" -Force
-          Copy-Item -Path "extracted\devices-tycoon-launcher6-main\*" -Destination "." -Recurse -Force
+          $folder = Get-ChildItem -Path "extracted" | Select-Object -First 1
+          Copy-Item -Path "$($folder.FullName)\*" -Destination "." -Recurse -Force
       - uses: actions/setup-node@v4
         with:
           node-version: 20
