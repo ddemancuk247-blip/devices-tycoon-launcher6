@@ -1,18 +1,38 @@
-name: Build EXE
-on: [push, workflow_dispatch]
+name: Build Launcher
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+# Цей рядок виправляє помилку "mismatched algorithms: client sha1; server sha256"
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   build:
     runs-on: windows-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build project
+        run: npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
         with:
-          node-version: 20
-      - run: npm install
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Launcher-EXE
-          path: dist/*.exe
+          name: launcher-build
+          path: dist/ # Зміни на назву твоєї папки зі збіркою (наприклад, build/ або out/)
