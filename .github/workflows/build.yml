@@ -1,16 +1,12 @@
-name: Build Launcher EXE
+name: Build EXE
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Get Code
-        run: |
-          $url = "https://github.com{{ github.ref_name }}.zip"
-          Invoke-WebRequest -Uri $url -OutFile "code.zip"
-          Expand-Archive -Path "code.zip" -DestinationPath "extracted" -Force
-          $folder = Get-ChildItem -Path "extracted" | Select-Object -First 1
-          Copy-Item -Path "$($folder.FullName)\*" -Destination "." -Recurse -Force
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
