@@ -1,15 +1,14 @@
 name: Build Launcher EXE
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Get Code
+        run: |
+          Invoke-WebRequest -Uri "https://github.com" -OutFile "code.zip"
+          Expand-Archive -Path "code.zip" -DestinationPath "extracted" -Force
+          Copy-Item -Path "extracted\devices-tycoon-launcher6-main\*" -Destination "." -Recurse -Force
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -19,4 +18,3 @@ jobs:
         with:
           name: Launcher-EXE
           path: dist/*.exe
-
