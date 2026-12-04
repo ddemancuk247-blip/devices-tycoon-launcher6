@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Devices Tycoon 3D</title>
+<style>
+:root{color-scheme:dark;--g:rgba(16,22,38,.58);--b:rgba(255,255,255,.14);--t:#eef3ff;--m:#93a0bd;--a:#38e1ff;--a2:#8a5cff;--ok:#3ee08f;--bad:#ff5c7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#05070c;color:var(--t);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.gl{background:var(--g);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--b);border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;display:flex;gap:14px;align-items:center;padding:8px 14px;flex-wrap:wrap}
+.it{display:flex;flex-direction:column;line-height:1.1}.it small{color:var(--m);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.it b{font-size:17px}
+#trend{flex:1;min-width:150px;color:var(--a);font-size:12px}
+.btn{background:rgba(255,255,255,.08);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;transition:.15s}.btn:hover{background:rgba(255,255,255,.17)}
+.btn.on{background:linear-gradient(135deg,var(--a),var(--a2));color:#04101a;font-weight:700;border-color:transparent}
+.btn.big{width:100%;padding:16px;font-size:16px;margin-top:12px;box-shadow:0 0 24px rgba(56,225,255,.4)}.btn:disabled{opacity:.45;cursor:not-allowed}
+#panel{position:fixed;right:10px;top:84px;bottom:10px;width:370px;display:flex;flex-direction:column;overflow:hidden}
+#tabs{display:flex;gap:4px;padding:8px}#tabs .btn{flex:1;padding:8px 2px;font-size:12px}
+#body{overflow:auto;padding:4px 14px 14px;flex:1}
+#stats{position:fixed;left:10px;bottom:10px;width:290px;padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:7px 0}.mu{color:var(--m);font-size:12px}
+.bar{height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .3s}
+.card{border:1px solid var(--b);border-radius:14px;padding:10px;background:rgba(255,255,255,.05);cursor:pointer;transition:.15s}.card:hover{background:rgba(255,255,255,.1)}
+.card.sel{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset,0 0 18px rgba(56,225,255,.25)}.card.lock{opacity:.55}.pr{color:var(--ok);font-weight:600;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+h4{margin:14px 0 8px;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:.07em}
+input[type=range]{width:100%;accent-color:var(--a)}
+.sw{height:42px;border-radius:12px;border:2px solid transparent;cursor:pointer}.sw.sel{border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.5)}
+#tools{position:fixed;left:10px;top:84px;display:flex;flex-direction:column;gap:8px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:9}.ov.show{display:flex}
+.ov .gl{width:min(520px,92vw);padding:22px;max-height:90vh;overflow:auto}
+.rv{padding:10px;border-radius:12px;background:rgba(255,255,255,.06);margin:8px 0;animation:in .4s}.rv b{color:var(--a)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 78px);transform:translateX(-50%);padding:10px 16px;opacity:0;transition:.3s;pointer-events:none;z-index:8;text-align:center;max-width:90vw}#toast.show{opacity:1}
+@media(max-width:1px){#panel{top:auto;left:8px;right:8px;width:auto;height:42vh}#stats{bottom:calc(42vh + 18px);left:8px;width:200px;padding:8px 10px;font-size:11px}#stats .row{margin:3px 0}#tools{top:auto;bottom:calc(42vh + 18px);left:auto;right:8px}#hud{gap:8px;padding:6px 10px}.it b{font-size:14px}}
+
+#tabs,#stats hr,#stats #sales{display:none}
+#hud{flex-wrap:nowrap;gap:12px;padding:6px 12px;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;right:8px}
+#trend{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud #tools{position:static;flex-direction:row;gap:4px}#tools .btn{padding:6px 8px;font-size:12px;border-radius:10px}.it b{font-size:15px}
+#panel{top:64px;bottom:76px;width:300px;right:8px}
+#stats{left:50%;right:auto;transform:translateX(-50%);bottom:74px;width:250px;padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11px}#stats>.row{margin:0}
+#lc{position:fixed;left:8px;top:64px;display:none;flex-direction:column;gap:6px}
+#lc .btn{width:62px;height:50px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;line-height:1}#lc small{font-size:9px}
+#back{position:fixed;left:8px;bottom:10px;display:none;padding:12px 16px}
+#bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px}
+#bar .btn{width:76px;padding:4px;display:flex;flex-direction:column;align-items:center;font-size:20px;line-height:1.1}#bar small{font-size:10px;color:var(--m)}
+#dev{position:fixed;right:8px;bottom:10px;width:300px;padding:14px;font-size:16px;display:none;box-shadow:0 0 24px rgba(56,225,255,.4)}
+#plus{position:fixed;right:22px;top:50%;margin-top:-35px;width:70px;height:70px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff7a8a,#e0112b);color:#fff;font-size:44px;line-height:1;cursor:pointer;z-index:5;box-shadow:0 0 30px rgba(255,40,70,.7);transition:transform .3s;animation:pl 1.8s infinite}
+#plus.x{transform:rotate(45deg)}@keyframes pl{50%{box-shadow:0 0 50px rgba(255,40,70,1)}}
+#rad{position:fixed;right:57px;top:50%;width:0;height:0;z-index:4}
+.rb{position:absolute;left:-27px;top:-27px;width:54px;height:54px;border-radius:50%;border:1px solid var(--b);background:var(--g);backdrop-filter:blur(12px);color:var(--t);cursor:pointer;opacity:0;pointer-events:none;transform:scale(.3);transition:.25s;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1;padding:0}
+.rb small{font-size:8px;margin-top:2px}#rad.open .rb{opacity:1;pointer-events:auto;transform:translate(var(--x),var(--y))}.rb:hover{border-color:var(--a)}
+.ctor #lc{display:flex}.ctor #dev,.ctor #back,.tech #back{display:block}
+.hub #panel,.hub #stats{display:none}.hub.tech #panel{display:flex}.ctor #plus,.ctor #rad,.tech #plus,.tech #rad{display:none}
+#nw,#dv,#iv,#rot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#nw{z-index:10;background:radial-gradient(circle at 50% 30%,#1b2a55,#05070c 75%)}#nw.show,#dv.show,#iv.show{display:flex}
+#nw .pic{font-size:min(28vh,130px);line-height:1;filter:drop-shadow(0 0 30px rgba(56,225,255,.5))}#nw h1{font-size:min(8vh,40px);margin:8px 0;letter-spacing:.04em}#nw p{max-width:620px;font-size:min(4.4vh,17px);color:var(--m);margin:0}
+#dv{z-index:10;background:rgba(5,7,12,.82);backdrop-filter:blur(8px)}#dv h1{font-size:26px;margin:0 0 14px}.stg{width:min(520px,90vw);margin:8px 0}
+#iv{z-index:11;background:linear-gradient(#070914,#1b1032);overflow:hidden;padding:0}
+.cone{position:absolute;top:0;width:34%;height:100%;background:linear-gradient(rgba(255,255,255,.22),transparent 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+#aud{position:absolute;left:0;right:0;bottom:0;height:40%;display:flex;align-items:flex-end;justify-content:space-around;padding:0 3%}#aud i{width:9%;background:#06070d;border-radius:50% 50% 0 0}
+#qb{position:absolute;left:4%;top:8%;width:62%;text-align:left;padding:16px 20px;font-size:min(4.6vh,19px);background:var(--g);border:1px solid var(--b);border-radius:16px;backdrop-filter:blur(10px)}
+.hand{position:absolute;bottom:-6vh;width:20%;height:36vh;border-radius:45% 45% 8% 8%;background:linear-gradient(#e2b08f,#bf8460);cursor:pointer;transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.6)}.hand:hover{transform:translateY(-2vh) scale(1.04)}.hand b{position:absolute;top:-9vh;left:50%;transform:translateX(-50%) rotate(-12deg);font-size:min(17vh,85px)}
+#ans{position:absolute;right:3%;top:20%;width:25%;display:flex;flex-direction:column;gap:12px}#ans button{padding:16px 8px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#ttl{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}.ctor #ttl,.tech #ttl{display:none}#bar .btn{position:relative}.bd{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e0112b;color:#fff;font:700 12px/20px system-ui;font-style:normal;text-align:center}.pulse{animation:pl 1.2s infinite;border-color:#e0112b!important}#rot{z-index:20;background:#05070c;font-size:20px}@media(orientation:portrait){#rot{display:flex}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="gl">
+<div class="it"><small>Баланс</small><b id="hm"></b></div><div class="it"><small>Очки технологій</small><b id="hr"></b></div><div class="it"><small>Фанати</small><b id="hf"></b></div><div class="it"><small>Дата</small><b id="hd"></b></div>
+<div style="display:flex;gap:4px"><button class="btn" data-sp="0">⏸</button><button class="btn on" data-sp="1">1x</button><button class="btn" data-sp="2">2x</button></div>
+<div id="trend"></div></div>
+<div id="tools"><button class="btn gl" id="rc">⟲ Скинути камеру</button><button class="btn gl" id="mt">🔊 Звук</button></div>
+<div id="stats" class="gl"></div>
+<div id="panel" class="gl"><div id="tabs"></div><div id="body"></div></div>
+<div id="toast" class="gl"></div>
+<div id="ov" class="ov"><div class="gl" id="ovc"></div></div>
+<div id="tut" class="ov"><div class="gl" id="tutc"></div></div>
+<div id="lc" class="gl" style="padding:6px"></div><button id="back" class="btn gl">✕ Назад</button><button id="dev" class="btn on">🛠 РОЗРОБКА</button>
+<div id="bar" class="gl"><button class="btn" data-b="t"><span>🔬</span><small>Технології</small></button><button class="btn" data-b="m"><span>📈</span><small>Ринок</small></button><button class="btn" data-b="n"><span>📰</span><small>Новини</small></button></div>
+<button id="plus">+</button><div id="rad"></div><div id="nw"></div><div id="dv"></div><div id="iv"></div><div id="rot">↻ Поверніть пристрій горизонтально</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fm=n=>'$'+Math.round(n).toLocaleString('uk-UA'),set=(i,t)=>{const e=$('#'+i);if(e)e.textContent=t};
+const MAT=[['Метал',22],['Скло',28]],COL=[['Титан',0xb7b1a6],['Чорний матовий',0x17181b],['Неоновий синій',0x1c63ff],['Золотий',0xd9b46c]];
+const CPU=[['Nova A1',35,40],['Nova A2',60,62,'cpu1'],['Nova A3 Pro',95,82,'cpu2'],['Nova A4 Ultra',140,96,'cpu3']];
+const SCR=[['LCD 60 Гц',25,60],['OLED 120 Гц',55,120,'oled'],['LTPO 144 Гц',80,144,'ltpo']];
+const BAT=[['3500 мАг',12,3500],['4500 мАг',20,4500],['5500 мАг',32,5500,'bat2']];
+const STO=[['128 ГБ',14,128],['256 ГБ',26,256],['512 ГБ',46,512,'sto2']];
+const SEN=[['12 Мп',6,30],['50 Мп',16,62,'sen1'],['200 Мп',38,92,'sen2']];
+const NOTCH=[['Чубчик',2,0],['Острівець',6,10],['Безрамковий',22,22,'nt2']];
+const LISTS={cpu:CPU,scr:SCR,bat:BAT,sto:STO,sen:SEN,notch:NOTCH};
+const SUB={cpu:i=>'⚡ Потужність '+i[2],scr:i=>'Оновлення '+i[2]+' Гц',bat:i=>'🔋 '+i[2]+' мАг',sto:i=>'💾 '+i[2]+' ГБ',sen:i=>'📷 Сенсор '+i[0],notch:i=>['Класичний виріз','Сучасний виріз','Мінімум рамок, екран до краю'][NOTCH.indexOf(i)]};
+const RES={cpu1:[20,250e3],cpu2:[50,700e3],cpu3:[110,1800e3],oled:[25,300e3],ltpo:[80,1200e3],bat2:[35,400e3],sto2:[40,500e3],sen1:[30,350e3],sen2:[100,1600e3],nt2:[60,900e3]};
+const TR=[{t:'потужні камери та тонкий корпус',w:{d:.3,p:.15,c:.4,b:.15}},{t:'автономність та продуктивність',w:{d:.1,p:.3,c:.1,b:.5}},{t:'ігрові флагмани: потужність і яскравий екран',w:{d:.15,p:.55,c:.1,b:.2}},{t:'стильний дизайн понад усе',w:{d:.55,p:.15,c:.2,b:.1}}];
+const MN=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'],FEE=120000;
+const S={money:400000,rp:40,fans:2000,week:0,mon:0,speed:0,acc:0,unl:new Set(),rel:null,gen:0,comp:0,nextComp:14,tab:'body'};
+const cfg={thick:7.8,size:6.1,color:1,mat:0,lens:2,mod:0,notch:1,cpu:0,scr:0,bat:1,sto:0,sen:0,price:699};
+const un=i=>!i[3]||S.unl.has(i[3]);
+function calc(){const c=cfg,cp=CPU[c.cpu],sc=SCR[c.scr],bt=BAT[c.bat],st=STO[c.sto],se=SEN[c.sen],nt=NOTCH[c.notch];
+let cost=RAM[c.ram][1]+OS[c.os][1]+MAT[c.mat][1]+(c.size-5.5)*14+(10-c.thick)*1.5+c.lens*5+(c.mod?3:0)+cp[1]+sc[1]+bt[1]+st[1]+se[1]+nt[1]+8;cost*=S.cm;
+const d=clamp(45+(10-c.thick)*6+nt[2]+(c.mat?8:4)+([2,1,4,5,4,3][c.color])+(c.mod?3:0)-(c.size>6.5?3:0),5,100);
+const p=clamp(cp[2]*.82+RAM[c.ram][2]*.7+OS[c.os][2]+Math.log2(st[2]/64)*3+(sc[2]>=120?3:0),5,100);
+const cm=clamp(se[2]*[.72,.88,1][c.lens-1]+c.lens*2,5,100);
+const b=clamp(18+(bt[2]-3000)/2500*58+(c.size-5.5)*8+(c.thick-6)*2.5-(sc[2]-60)/84*14-(cp[2]>90?6:0),5,100);
+const w=TR[Math.floor(S.week/26)%TR.length].w,q=w.d*d+w.p*p+w.c*cm+w.b*b,fair=150+q*7.5,ratio=cfg.price/fair;
+const adj=ratio>1?-(ratio-1)*5:Math.min(1.5,(1-ratio)*3),nov=(c.notch==2?.2:0)+(c.sen==2?.3:0)+(c.cpu==3?.2:0);
+return{d,p,c:cm,b,cost,fair,rating:Math.round(clamp(1+q/100*9+adj+nov,1,10)*10)/10,ratio}}
+/* sound */
+let ac,mute=false;function snd(f,d=.08,t='sine',v=.06,dl=0){if(mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+dl;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sClick=()=>snd(700,.06,'triangle'),sPart=()=>{snd(520,.1);snd(780,.14,'sine',.06,.07)},sCoin=()=>{snd(1320,.09,'square',.025);snd(1760,.25,'square',.025,.08)},sFan=()=>[523,659,784,1047].forEach((f,i)=>snd(f,.3,'triangle',.07,i*.12));
+/* 3D */
+const ren=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070c);scene.fog=new THREE.Fog(0x05070c,9,24);
+const cam=new THREE.PerspectiveCamera(35,1,.1,60);
+const env=new THREE.Scene();env.background=new THREE.Color(0x0a0d14);
+const pn=(w,h,x,y,z,col,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
+pn(6,3,0,5,3,0xffffff,6);pn(2,6,-6,1,2,0x7fb4ff,4);pn(2,6,6,1,-1,0xff7ad9,3);pn(8,1,0,-2,-6,0xffffff,2);pn(5,5,0,6,-5,0xffffff,2);pn(3,5,0,0,6,0xffffff,2);
+scene.environment=new THREE.PMREMGenerator(ren).fromScene(env,.02).texture;
+const key=new THREE.SpotLight(0xffffff,1.6,30,.5,.6);key.position.set(3,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const rim=new THREE.DirectionalLight(0x6a8cff,1.2);rim.position.set(-5,3,-4);scene.add(rim);const rim2=new THREE.DirectionalLight(0xff5cc8,.8);rim2.position.set(5,2,-4);scene.add(rim2);
+const pod=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.8,.3,64),new THREE.MeshStandardMaterial({color:0x0c0f16,roughness:.25,metalness:.8}));pod.receiveShadow=true;scene.add(pod);
+const ringM=new THREE.MeshBasicMaterial({color:0x38e1ff}),ring=new THREE.Mesh(new THREE.TorusGeometry(1.72,.025,12,96),ringM);ring.rotation.x=Math.PI/2;ring.position.y=.15;scene.add(ring);
+const fl=new THREE.Mesh(new THREE.CircleGeometry(14,48),new THREE.MeshStandardMaterial({color:0x080a10,roughness:.55,metalness:.4}));fl.rotation.x=-Math.PI/2;fl.position.y=-.15;fl.receiveShadow=true;scene.add(fl);
+const glow=new THREE.PointLight(0x38e1ff,1.2,6);glow.position.y=.1;scene.add(glow);
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-Math.PI/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,Math.PI/2);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,Math.PI/2,Math.PI);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,Math.PI,1.5*Math.PI);return s}
+function sg(w,h,r){const g=new THREE.ShapeGeometry(rr(w,h,r),24),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g}
+const wall=(()=>{const c=document.createElement('canvas');c.width=256;c.height=560;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,560);g.addColorStop(0,'#0b1d4a');g.addColorStop(.55,'#5b2bd6');g.addColorStop(1,'#ff4f9a');x.fillStyle=g;x.fillRect(0,0,256,560);x.globalAlpha=.25;x.fillStyle='#fff';x.beginPath();x.arc(60,420,150,0,7);x.fill();x.beginPath();x.arc(220,500,110,0,7);x.fill();x.globalAlpha=1;x.textAlign='center';x.font='600 74px system-ui';x.fillText('9:41',128,190);x.font='20px system-ui';x.fillText('П’ятниця, 4 грудня',128,224);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
+let phone=new THREE.Group(),modG,ntG,popT=1,H0=2;
+const blk=new THREE.MeshPhysicalMaterial({color:0x020204,roughness:.05,metalness:0,clearcoat:1}),dark=new THREE.MeshPhysicalMaterial({color:0x04050a,roughness:.03,metalness:.5,clearcoat:1,envMapIntensity:1.6});
+function build(){scene.remove(phone);phone.traverse(o=>o.geometry&&o.geometry.dispose());phone=new THREE.Group();
+const c=cfg,K=.14,T=c.thick*.014,dm=c.size*2.54/2.326,W=(dm+.3)*K,H=(dm*2.1+.3)*K,R=W*.17,bv=T*.22,col=COL[c.color][1];H0=H;
+const fr=new THREE.MeshPhysicalMaterial({color:col,metalness:1,roughness:c.mat?.22:(c.color==1?.5:.3),clearcoat:c.mat?.6:.15,clearcoatRoughness:.2});
+const bg=new THREE.ExtrudeGeometry(rr(W-2*bv,H-2*bv,R-bv),{depth:T-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:6,curveSegments:28});bg.translate(0,0,-(T-2*bv)/2);phone.add(new THREE.Mesh(bg,fr));
+if(c.mat){const b=new THREE.Mesh(sg(W-.03,H-.03,R-.015),new THREE.MeshPhysicalMaterial({color:col,metalness:.2,roughness:.05,clearcoat:1,envMapIntensity:1.3}));b.rotation.y=Math.PI;b.position.z=-T/2-.001;phone.add(b)}
+const f=new THREE.Mesh(sg(W-.014,H-.014,R-.007),blk);f.position.z=T/2+.0006;phone.add(f);
+const bz=c.notch==2?.016:.04,sw=W-2*bz,sh=H-2*bz,sc=new THREE.Mesh(sg(sw,sh,Math.max(.02,R-bz)),new THREE.MeshPhysicalMaterial({map:wall,emissiveMap:wall,emissive:0xffffff,emissiveIntensity:.85,roughness:.12,clearcoat:1}));sc.position.z=T/2+.001;phone.add(sc);
+ntG=new THREE.Group();let nm;if(c.notch==0){nm=new THREE.Mesh(sg(sw*.42,.06,.02),blk);nm.position.y=sh/2-.02}else if(c.notch==1){nm=new THREE.Mesh(sg(sw*.3,.055,.0275),blk);nm.position.y=sh/2-.07}else{nm=new THREE.Mesh(new THREE.CircleGeometry(.017,24),blk);nm.position.y=sh/2-.05}
+nm.position.z=T/2+.0016;ntG.add(nm);ntG.position.y=nm.position.y;nm.position.y=0;phone.add(ntG);
+modG=new THREE.Group();const lr=W*.105,s=lr*2.5;let P;
+if(c.lens==1)P=[[0,0]];else if(c.lens==2)P=[[0,s/2],[0,-s/2]];else P=c.mod?[[0,s],[0,0],[0,-s]]:[[-s*.5,s*.55],[-s*.5,-s*.55],[s*.5,0]];
+const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=(Math.min(...xs)+Math.max(...xs))/2,y0=(Math.min(...ys)+Math.max(...ys))/2,pw=Math.max(...xs)-Math.min(...xs)+lr*2.7,ph=Math.max(...ys)-Math.min(...ys)+lr*2.7;
+const mx=-(W/2-pw/2-W*.08),my=H/2-ph/2-W*.06,pg=new THREE.ExtrudeGeometry(rr(pw,ph,c.mod?Math.min(pw,ph)/2*.98:Math.min(pw,ph)*.25),{depth:.016,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:3});
+const pm=new THREE.Mesh(pg,new THREE.MeshPhysicalMaterial({color:col,metalness:c.mat?.1:.9,roughness:c.mat?.1:.3,clearcoat:.8}));modG.add(pm);
+const ringMt=new THREE.MeshStandardMaterial({color:0xcfd3da,metalness:1,roughness:.2});
+P.forEach(p=>{const x=p[0]-x0,y=p[1]-y0,mk=(r,h,z,m)=>{const g=new THREE.CylinderGeometry(r,r,h,40);g.rotateX(Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);modG.add(o)};mk(lr,.024,.026,ringMt);mk(lr*.78,.03,.03,dark);mk(lr*.4,.034,.034,new THREE.MeshStandardMaterial({color:0x1a1250,emissive:0x2a1f90,emissiveIntensity:.6,roughness:.1,metalness:.6}))});
+const fg=new THREE.CylinderGeometry(lr*.3,lr*.3,.012,24);fg.rotateX(Math.PI/2);const fo=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0xfff2cf,emissive:0xffe3a0,emissiveIntensity:.8}));fo.position.set(pw/2+lr*.9,ph/2-lr*.7,.012);modG.add(fo);
+modG.position.set(-mx,my,-T/2);modG.rotation.y=Math.PI;modG.position.x=-mx;
+const lg=new THREE.Mesh(new THREE.CircleGeometry(W*.065,40),new THREE.MeshStandardMaterial({color:0xd5d8de,metalness:1,roughness:.18}));lg.rotation.y=Math.PI;lg.position.set(0,-H*.1,-T/2-.002);phone.add(lg);
+const bm=new THREE.MeshStandardMaterial({color:col,metalness:1,roughness:.3}),bx=(x,y,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.016,h,T*.45),bm);m.position.set(x,y,0);phone.add(m)};bx(W/2+.002,H*.12,.2);bx(-W/2-.002,H*.2,.15);bx(-W/2-.002,H*.03,.15);
+phone.add(modG);phone.traverse(o=>{if(o.isMesh)o.castShadow=true});phone.position.y=H/2+.36;
+if(prevRot!=null)phone.rotation.y=prevRot;scene.add(phone);}
+let prevRot=null;
+/* orbit */
+let th=.6,phi=1.4,rad=5.6,tth=.6,tphi=1.4,trad=5.6,last=0,rotT=null,ptrs=new Map(),pd=0;
+const cv=$('#c');
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=performance.now();rotT=null;cv.style.cursor='grabbing';if(ptrs.size==2){const[a,b]=[...ptrs.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId);last=performance.now();
+if(ptrs.size==1){tth-=(e.clientX-o[0])*.006;tphi=clamp(tphi-(e.clientY-o[1])*.006,.4,2.4)}ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+if(ptrs.size==2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);trad=clamp(trad*pd/d,3,9);pd=d}});
+const up=e=>{ptrs.delete(e.pointerId);cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();trad=clamp(trad*(1+e.deltaY*.001),3,9);last=performance.now()},{passive:false});
+$('#rc').onclick=()=>{tth=.6;tphi=1.4;trad=5.6;rotT=Math.round(phone.rotation.y/(Math.PI*2))*Math.PI*2+.4;sClick()};
+$('#mt').onclick=()=>{mute=!mute;$('#mt').textContent=mute?'🔇 Звук вимкнено':'🔊 Звук';sClick()};
+function resize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,document.body.classList.contains('ctor')?116:0,0,w,h);cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+let flash=0;const clk=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.1),t=clk.elapsedTime;
+th+=(tth-th)*.12;phi+=(tphi-phi)*.12;rad+=(trad-rad)*.1;const r=rad*(cam.aspect<.8?1.45:1),ty=H0/2+.36;
+cam.position.set(r*Math.sin(phi)*Math.sin(th),ty+r*Math.cos(phi),r*Math.sin(phi)*Math.cos(th));cam.lookAt(0,ty,0);
+if(rotT!=null){phone.rotation.y+=(rotT-phone.rotation.y)*.1;if(Math.abs(rotT-phone.rotation.y)<.005)rotT=null}else if(performance.now()-last>2000)phone.rotation.y+=dt*.5;
+prevRot=phone.rotation.y;phone.position.y=H0/2+.36+Math.sin(t*1.5)*.02;
+if(popT<1){popT=Math.min(1,popT+dt*2.2);const e=1-Math.pow(1-popT,3),k=Math.max(.01,e*(1+Math.sin(e*Math.PI)*.12));modG.scale.setScalar(k);ntG.scale.setScalar(k)}
+flash=Math.max(0,flash-dt*.7);ringM.color.setHSL(.52+Math.sin(t*.8)*.05,1,.55+flash*.4);glow.intensity=1.2+flash*6;
+if(S.speed){S.acc+=dt*S.speed/1.2;while(S.acc>=1){S.acc--;tick()}}
+const hb=!document.body.classList.contains('ctor');phone.visible=!hb;pod.visible=ring.visible=glow.visible=fl.visible=!hb;ren.render(scene,cam)}
+/* simulation */
+function tick(){S.week++;const m=Math.floor(S.week/4.3333);if(m>S.mon){S.mon=m;S.money-=25000;S.rp+=3}
+if(S.week%26==0)news('📈','НОВИЙ ТРЕНД','Експерти кажуть: зараз у моді — '+TR[Math.floor(S.week/26)%TR.length].t);
+if(S.week>=S.nextComp){S.comp=Math.min(.55,S.comp+.08+Math.random()*.1);S.nextComp=S.week+14+Math.random()*10;news('🏁','КОНКУРЕНТ АТАКУЄ','Конкурент випустив новий флагман. Ваша частка ринку падає — час готувати відповідь!')}S.comp=Math.max(0,S.comp-.004);
+const L=S.rel;if(L&&L.wk<60){const pf=clamp(Math.pow(L.fair/L.price,1.4),.05,1.8),u=Math.round((1500+S.fans*.15)*Math.pow(L.rating/10,3)*pf*Math.exp(-L.wk/18)*(1-S.comp));L.wk++;L.units+=u;L.rev+=u*L.price;const p=u*(L.price-L.cost);L.prof+=p;S.money+=p;S.fans=Math.max(100,S.fans+Math.round(u*.03*(L.rating-5.5)/4.5));if(u>0)sCoin()}
+updHud();updSales()}
+function updHud(){set('hm',fm(S.money));$('#hm').style.color=S.money<0?'var(--bad)':'';set('hr',S.rp);set('hf',S.fans.toLocaleString('uk-UA'));set('hd',MN[S.mon%12]+' '+(2026+Math.floor(S.mon/12)));set('trend','🔥 Зараз у моді: '+TR[Math.floor(S.week/26)%TR.length].t)}
+function updSales(){const L=S.rel;$('#sales').innerHTML=L?`<div class="mu">Продажі · ${L.name} · тиждень ${L.wk}</div><div class="row"><span>Продано</span><b>${L.units.toLocaleString('uk-UA')} шт</b></div><div class="row"><span>Прибуток</span><b style="color:var(--ok)">${fm(L.prof)}</b></div>`:'<div class="mu">Ще немає релізів. Зберіть телефон і випустіть його!</div>'}
+$('#stats').innerHTML=['Дизайн|d','Потужність|p','Камера|c','Автономність|b'].map(x=>{const[n,k]=x.split('|');return`<div style="margin-bottom:6px"><div class="row" style="margin:0"><span>${n}</span><b id="v${k}"></b></div><div class="bar"><i id="b${k}"></i></div></div>`}).join('')+'<div class="row"><span>Собівартість</span><b id="vco"></b></div><div class="row"><span>Прогноз оцінки</span><b id="vr"></b></div><hr style="border:0;border-top:1px solid var(--b)"><div id="sales"></div>';
+function upd(){const r=calc();['d','p','c','b'].forEach(k=>{set('v'+k,Math.round(r[k]));$('#b'+k).style.width=r[k]+'%'});set('vco',fm(r.cost));set('vr','★ '+r.rating.toFixed(1));
+set('pv',fm(cfg.price));set('pc',fm(r.cost));set('pf',fm(cfg.price-r.cost));$('#pf')&&($('#pf').style.color=cfg.price>r.cost?'var(--ok)':'var(--bad)');set('fp',fm(r.fair));set('pr','★ '+r.rating.toFixed(1)+(r.ratio>1.15?' · ціна кусається':r.ratio<.85?' · вигідна ціна':' · ціна адекватна'));
+set('v1',cfg.thick.toFixed(1)+' мм');set('v2',cfg.size.toFixed(1)+'″')}
+/* UI */
+const TABS=[['body','🎨 Корпус'],['cam','📷 Камери'],['hw','🧠 Залізо'],['rel','🚀 Реліз'],['res','🔬 Наука']];
+$('#tabs').innerHTML=TABS.map(t=>`<button class="btn" data-t="${t[0]}">${t[1]}</button>`).join('');
+const card=(l,i)=>{const it=LISTS[l][i],ok=un(it);return`<div class="card ${cfg[l]==i?'sel':''} ${ok?'':'lock'}" data-l="${l}" data-i="${i}"><b>${it[0]}</b><div class="mu">${ok?SUB[l](it):'🔒 Потрібне дослідження'}</div><div class="pr">+${fm(it[1])}</div></div>`};
+const grp=(t,l,g)=>`<h4>${t}</h4><div class="${g||'grid'}">${LISTS[l].map((_,i)=>card(l,i)).join('')}</div>`;
+const opt=(k,arr)=>`<div class="grid3" style="grid-template-columns:repeat(${arr.length},1fr)">${arr.map((a,i)=>`<button class="btn ${cfg[k]==a[0]?'on':''}" data-k="${k}" data-v="${a[0]}">${a[1]}</button>`).join('')}</div>`;
+function render(){document.querySelectorAll('#tabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t==S.tab));let h='';
+if(S.tab=='body')h=`<h4>Товщина <b id="v1" style="float:right;color:var(--t)"></b></h4><input type="range" data-s="thick" min="6" max="10" step=".1" value="${cfg.thick}"><h4>Розмір екрана <b id="v2" style="float:right;color:var(--t)"></b></h4><input type="range" data-s="size" min="5.5" max="6.9" step=".1" value="${cfg.size}"><h4>Матеріал</h4>${opt('mat',MAT.map((m,i)=>[i,m[0]+' · '+fm(m[1])]))}<h4>Колір</h4><div class="grid" style="grid-template-columns:repeat(4,1fr)">${COL.map((c,i)=>`<div class="sw ${cfg.color==i?'sel':''}" data-k="color" data-v="${i}" title="${c[0]}" style="background:#${c[1].toString(16).padStart(6,'0')}"></div>`).join('')}</div><div class="mu" style="margin-top:6px">${COL[cfg.color][0]}</div>`;
+if(S.tab=='cam')h=`<h4>Кількість об’єктивів</h4>${opt('lens',[[1,'1'],[2,'2'],[3,'3']])}<h4>Блок камер</h4>${opt('mod',[[0,'Острівець'],[1,'Вертикальний']])}${grp('Вирізи екрана','notch','grid3')}${grp('Головний сенсор','sen','grid3')}`;
+if(S.tab=='hw')h=grp('Процесор','cpu')+grp('Екран','scr')+grp('Акумулятор','bat')+grp('Пам’ять','sto')+grp('Оперативна пам’ять','ram')+grp('Операційна система','os');
+if(S.tab=='rel')h=`<div class="mu">Роздрібна ціна</div><div id="pv" style="font-size:28px;font-weight:700"></div><input type="range" data-s="price" min="199" max="1999" step="10" value="${cfg.price}"><div class="row"><span>Собівартість</span><b id="pc"></b></div><div class="row"><span>Прибуток з одного телефону</span><b id="pf"></b></div><div class="row"><span>«Справедлива» ціна</span><b id="fp"></b></div><div class="row"><span>Прогноз оцінки</span><b id="pr"></b></div><div class="mu">Запуск виробництва: ${fm(FEE)}</div>`;
+if(S.tab=='res'){const all=Object.values(LISTS).flat().filter(i=>i[3]);h=`<div class="mu">Очки технологій + гроші відкривають нові деталі. Дохід: +3 RP щомісяця та бонус за вдалий реліз.</div>`+all.map(i=>{const r=RES[i[3]],d=S.unl.has(i[3]);return`<div class="card ${d?'sel':''}" style="margin:8px 0;cursor:default"><div class="row" style="margin:0"><b>${i[0]}</b>${d?'<span style="color:var(--ok)">✔ Відкрито</span>':`<button class="btn on" data-r="${i[3]}">Дослідити</button>`}</div>${d?'':`<div class="mu">🔬 ${r[0]} RP · ${fm(r[1])}</div>`}</div>`}).join('')}
+$('#body').innerHTML=h;upd()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2800)}
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;sClick();render()}};
+$('#hud').onclick=e=>{const s=e.target.dataset.sp;if(s!=null){S.speed=+s;sClick();document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp==s))}};
+$('#body').onclick=e=>{const el=e.target.closest('[data-l],[data-k],[data-r],#relb');if(!el)return;
+if(el.id=='relb')return release();
+if(el.dataset.r){const k=el.dataset.r,r=RES[k];if(S.rp<r[0]||S.money<r[1])return toast('Недостатньо RP або коштів');S.rp-=r[0];S.money-=r[1];S.unl.add(k);sPart();toast('✅ Технологію відкрито!');updHud();return render()}
+if(el.dataset.l){const l=el.dataset.l,i=+el.dataset.i;if(!un(LISTS[l][i]))return toast('Спершу дослідіть у вкладці «Наука»');cfg[l]=i;if(l=='sen'||l=='notch')popT=0}else{cfg[el.dataset.k]=+el.dataset.v;if(el.dataset.k=='lens'||el.dataset.k=='mod')popT=0}
+sPart();build();render()};
+$('#body').oninput=e=>{const k=e.target.dataset.s;if(!k)return;cfg[k]=+e.target.value;if(k!='price')build();upd()};
+function release(){if(S.money<FEE)return toast('Недостатньо коштів для запуску: '+fm(FEE));
+const r=calc();S.money-=FEE;S.gen++;const nm='Nova X'+S.gen,bl=REV,ks=['d','p','c','b'],best=ks.reduce((a,b)=>r[a]>=r[b]?a:b),worst=ks.reduce((a,b)=>r[a]<=r[b]?a:b);
+const G={d:'Неймовірний дизайн',p:'Потужність просто вражає',c:'Камера — серед найкращих у класі',b:'Автономність радує'},B={d:'але дизайн уже не вражає',p:'але продуктивності бракує',c:'але камера розчаровує',b:'але батарея ледь тягне день'};
+const pn2=r.ratio>1.15?'. Ціна кусається!':r.ratio<.85?'. Ще й ціна приємно дивує!':'.';
+S.speed=0;document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp=='0'));
+$('#ovc').innerHTML=`<h2 style="margin:0 0 6px">Презентація: ${nm}</h2><div class="mu">Смартфоноцінювач і перші покупці діляться враженнями…</div><div id="rvs"></div><div id="fin"></div>`;$('#ov').classList.add('show');
+flash=1;trad=4;sFan();let n=0;
+bl.forEach((b,i)=>setTimeout(()=>{$('#rvs').insertAdjacentHTML('beforeend',revCard(b,i,r));sPart();if(++n==5)setTimeout(()=>{$('#fin').innerHTML=`<div style="text-align:center;margin:14px 0"><div class="mu">Підсумкова оцінка</div><div style="font-size:42px;font-weight:800;color:var(--a)">★ ${r.rating.toFixed(1)}</div></div><button class="btn on big" id="go">Почати продажі</button>`;$('#go').onclick=()=>{$('#ov').classList.remove('show');S.rel={name:nm,rating:r.rating,price:cfg.price,cost:r.cost,fair:r.fair,units:0,rev:0,prof:0,wk:0};S.rp+=Math.round(r.rating*4);S.speed=1;trad=5.6;document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp=='1'));setTimeout(()=>offerInterview(nm,r),1800);toast('💸 Продажі стартували! +'+Math.round(r.rating*4)+' RP');updHud();updSales();sClick()}},600)},900*(i+1)))}
+/* tutorial */
+const TIPS=['🖱 Затисніть мишку (або палець) і крутіть телефон на 360°. Коліщатко — зум, кнопка «Скинути камеру» повертає зручний ракурс.','🛠 У вкладках праворуч змінюйте корпус, камери та залізо — деталі одразу з’являються на 3D-моделі, а шкали зліва оновлюються.','🚀 Дивіться на тренд угорі, виставте ціну у вкладці «Реліз» і натисніть «ВИПУСТИТИ ПРИСТРІЙ». Гроші — на нові технології!'];
+function tip(i){$('#tutc').innerHTML=`<div class="mu">Навчання ${i+1} / 3</div><p style="font-size:17px">${TIPS[i]}</p><button class="btn on big" id="tn">${i<2?'Далі':'Грати!'}</button>`;$('#tn').onclick=()=>{sClick();if(i<2)tip(i+1);else{$('#tut').classList.remove('show');try{localStorage.setItem('dt3d','1')}catch(e){}}}}
+build();loop();
+
+</script><script>
+const RAM=[['6 ГБ',8,6],['8 ГБ',14,9],['12 ГБ',24,13,'ram2'],['16 ГБ',36,16,'ram3']],OS=[['Nova OS Lite',10,0],['Nova OS Pro',25,6,'os1'],['Nova AI OS',45,12,'os2']];
+LISTS.ram=RAM;LISTS.os=OS;SUB.ram=i=>'🧠 Продуктивність +'+i[2];SUB.os=i=>['Базові функції','Оптимізація та гарний інтерфейс','Вбудований ШІ-асистент'][OS.indexOf(i)];
+Object.assign(RES,{ram2:[25,350e3],ram3:[70,1000e3],os1:[30,400e3],os2:[90,1400e3]});
+cfg.ram=0;cfg.os=0;S.cm=1;S.log=[];S.sp0=1;COL.push(['Смарагд',0x1f7a5c],['Рожевий',0xe58ab0]);
+function spd(v){S.speed=v;document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp==v))}
+$('#hud').append($('#tools'));
+const CATS=[['body','🧱','Корпус'],['cam','📷','Камера'],['hw','🧠','Залізо'],['rel','💲','Ціна']];
+$('#lc').innerHTML=CATS.map(c=>`<button class="btn" data-c="${c[0]}"><span>${c[1]}</span><small>${c[2]}</small></button>`).join('');
+$('#lc').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.tab=b.dataset.c;sClick();render()}};
+const _r=render;render=function(){_r();document.querySelectorAll('#lc .btn').forEach(b=>b.classList.toggle('on',b.dataset.c==S.tab))};
+function mode(m,tab){document.body.className=m;if(tab)S.tab=tab;$('#rad').classList.remove('open');$('#plus').classList.remove('x');resize();trad=m=='ctor'?4.8:5.6;render()}
+$('#back').onclick=()=>{sClick();mode('hub')};$('#dev').onclick=()=>{sClick();dev()};
+const DEV=[['📱','Телефон'],['📟','Планшет'],['🧩','ОС'],['💻','Ноутбук'],['🖥','ПК'],['🎧','Навушники'],['⌚','Годинник']];
+$('#rad').innerHTML=DEV.map((d,i)=>{const a=(110+i*23.3)*Math.PI/180;return`<button class="rb" data-d="${i}" style="--x:${Math.round(Math.cos(a)*140)}px;--y:${Math.round(-Math.sin(a)*140)}px"><span>${d[0]}</span><small>${d[1]}</small></button>`}).join('');
+$('#plus').onclick=()=>{$('#rad').classList.toggle('open');$('#plus').classList.toggle('x');sClick()};
+$('#rad').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d;sClick();if(i==0)mode('ctor','body');else if(i==2)mode('ctor','hw');else toast('🔒 '+DEV[i][1]+' — ця категорія зʼявиться в наступному оновленні')};
+function openM(t,h){$('#ovc').innerHTML=`<h2 style="margin:0 0 10px">${t}</h2>${h}<button class="btn on big" id="mx">Закрити</button>`;$('#ov').classList.add('show');$('#mx').onclick=()=>$('#ov').classList.remove('show')}
+function market(){const L=S.rel,t=TR[Math.floor(S.week/26)%TR.length];openM('📈 Ринок',`<p>🔥 Тренд: <b>${t.t}</b></p><p>🏁 Тиск конкурентів: <b>${Math.round(S.comp*100)}%</b></p><p>🔧 Ціни на деталі: <b>${S.cm>1?'дефіцит (+'+Math.round((S.cm-1)*100)+'%)':S.cm<1?'знижені':'стабільні'}</b></p>`+(L?`<p>📱 ${L.name}: ${L.units.toLocaleString('uk-UA')} шт · прибуток ${fm(L.prof)}</p>`:'<p class="mu">Ще немає релізів.</p>'))}
+$('#bar').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;sClick();const k=b.dataset.b;if(k=='t')mode('hub tech','res');else if(k=='m')market2();else if(S.unr.length){const a=S.unr.splice(0);nq.push(...a.slice(1));badge();showNews(...a[0])}else openM('📰 Новини',S.log.slice(-8).reverse().map(x=>`<div class="rv">${x}</div>`).join('')||'<p class="mu">Новин поки немає</p>')};
+const nq=[];let nOpen=0;
+function news(ic,t,tx,bt){S.unr.push([ic,t,tx,bt]);S.log.push(ic+' '+t);badge();snd(880,.1,'triangle');toast('📰 Нова новина! Відкрийте кнопку «Новини» внизу')}function badge(){const b=document.querySelector('[data-b=n]');let e=b.querySelector('.bd');if(!e){e=document.createElement('i');e.className='bd';b.append(e)}e.textContent=S.unr.length;e.style.display=S.unr.length?'block':'none';b.classList.toggle('pulse',S.unr.length>0)}function showNews(ic,t,tx,bt){nOpen=1;if(S.speed)S.sp0=S.speed;spd(0);const b=bt||[['Продовжити']];
+$('#nw').innerHTML=`<div class="pic">${ic}</div><h1>${t}</h1><p>${tx}</p><div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center">${b.map((x,i)=>`<button class="btn ${i?'':'on'}" data-n="${i}" style="padding:12px 22px">${x[0]}</button>`).join('')}</div>`;$('#nw').classList.add('show');snd(660,.15,'triangle');
+$('#nw').onclick=e=>{const k=e.target.dataset.n;if(k==null)return;$('#nw').classList.remove('show');nOpen=0;sClick();const f=b[k][1];if(nq.length)showNews(...nq.shift());else spd(S.sp0);if(f)f()}}
+function randEvent(){const k=Math.floor(Math.random()*3);
+if(k==0){S.cm=1.25;S.cmEnd=S.week+12;news('🔧','ДЕФІЦИТ ЧИПІВ','Заводи по всьому світу скорочують випуск мікросхем. Деталі дорожчають на 25% протягом трьох місяців — собівартість зростає.')}
+else if(k==1){S.cm=.88;S.cmEnd=S.week+12;news('📉','ЧИПИ ПОДЕШЕВШАЛИ','Ринок комплектуючих перенасичений, ціни на деталі впали. Саме час збирати новий пристрій!')}
+else{S.fans+=600;updHud();news('🎬','ВІРУСНЕ ВІДЕО','Блогер випадково показав ваш пристрій у відео на мільйон переглядів. Нові фанати: +600!')}}
+const NN=['One','Edge','Neo','Pro','Max','Ultra'],BOTS=[['🍏','Apex',.9],['🌌','Samsara',.72],['📸','Pixelon',.78],['🐉','Xiaoma',.62]].map((b,i)=>({ic:b[0],n:b[1],q:b[2],gen:3+i,rt:Math.round((b[2]*9+Math.random())*10)/10,pw:.55+Math.random()*.25,dev:b[1]+' '+NN[i]+' '+(3+i),next:4+i*3}));function botTick(){BOTS.forEach(b=>{b.pw*=.97;if(S.week>=b.next){b.gen++;b.rt=Math.round(clamp(b.q*9+Math.random()*2.2-.6,4.5,9.6)*10)/10;b.dev=b.n+' '+NN[b.gen%6]+' '+b.gen;b.pw=b.rt/10;b.next=S.week+12+Math.floor(Math.random()*12);news(b.ic,b.n.toUpperCase()+' ПРЕДСТАВИЛА '+b.dev.toUpperCase(),'Компанія '+b.n+' випустила '+b.dev+'. Оцінка критиків: ★ '+b.rt+'. '+(b.rt>=8?'Експерти називають новинку головним конкурентом на ринку — ваша частка падає!':b.rt>=6.5?'Пристрій впевнено відбирає частину покупців.':'Відгуки стримані, але компанія вкладає великі гроші в рекламу.'))}});if(Math.random()<.04){const b=BOTS[Math.floor(Math.random()*4)];b.pw*=.5;news(b.ic,b.n.toUpperCase()+': СКАНДАЛ','У мережі з’явилась інформація про проблеми з акумуляторами в пристроях '+b.n+'. Довіра покупців падає — це ваш шанс забрати частку ринку!')}S.comp=Math.min(.55,BOTS.reduce((s,b)=>s+b.pw,0)*.12)}function shares(){const L=S.rel,pp=L?(L.rating/10)*Math.exp(-L.wk/30):0,all=[['🏢','Ваша компанія',pp,L?L.rating:0,L?L.name:'ще немає релізу']].concat(BOTS.map(b=>[b.ic,b.n,b.pw,b.rt,b.dev])),sum=all.reduce((s,a)=>s+a[2],0)||1;return all.map(a=>({ic:a[0],n:a[1],sh:Math.round(a[2]/sum*100),rt:a[3],dev:a[4]}))}const rvHtml=()=>shares().map(a=>`<div class="row" style="margin:4px 0;gap:10px"><span>${a.ic} <b>${a.n}</b> <span class="mu">${a.dev}${a.rt?' · ★'+a.rt:''}</span></span><b>${a.sh}%</b></div>`).join('');function updBots(){const e=$('#rivals');if(e)e.innerHTML='<h4 style="margin:0 0 6px">🏁 Компанії-конкуренти (боти)</h4>'+rvHtml()}function market2(){const t=TR[Math.floor(S.week/26)%TR.length];openM('📈 Ринок',`<p>🔥 Тренд: <b>${t.t}</b></p><p>🔧 Ціни на деталі: <b>${S.cm>1?'дефіцит (+'+Math.round((S.cm-1)*100)+'%)':S.cm<1?'знижені':'стабільні'}</b></p><h4>Частка ринку</h4>`+rvHtml())}const REV=['🎓 Смартфоноцінювач TechДив','🛒 Перший покупець Олексій','🛒 Перша покупчиня Марина','🛒 Перший покупець Данило','🛒 Перша покупчиня Софія'],GD={d:'виглядає дуже стильно, усі питають, що це за модель',p:'усе літає, ігри без жодних лагів',c:'фото виходять просто супер',b:'заряду вистачає на дві доби'},BD={d:'дизайн міг би бути свіжішим',p:'інколи підгальмовує',c:'камера в темряві слабка',b:'до вечора батарея сідає'};function revCard(b,i,r){const ks=['d','p','c','b'].sort((x,y)=>r[y]-r[x]),ex=i==0,sc=clamp(r.rating+(Math.random()-.5)*(ex?.6:2.2),1,10),n=Math.round(sc/2),pn=r.ratio>1.15?' За такі гроші очікував більшого.':r.ratio<.85?' А ціна — просто подарунок!':'';let tx;if(ex){tx='<b>Плюси:</b> '+GD[ks[0]]+'. <b>Мінуси:</b> '+BD[ks[3]]+'.<br><span class="mu">'+CPU[cfg.cpu][0]+' · '+SEN[cfg.sen][0]+' · '+BAT[cfg.bat][0]+' · '+fm(cfg.price)+'</span><br><b>Вердикт:</b> '+(r.rating>=8?'беззаперечна рекомендація до купівлі.':r.rating>=6?'гідний варіант, якщо вам підходить ціна.':'краще зачекати знижок або наступного покоління.')}else tx=(g=>'«'+g[0].toUpperCase()+g.slice(1))(GD[ks[Math.floor(Math.random()*2)]])+', але '+BD[ks[2+Math.floor(Math.random()*2)]]+'.'+pn+'»';return`<div class="rv"><b>${b}</b> · <span style="color:#ffc83d">${'★'.repeat(n)+'☆'.repeat(5-n)}</span> ${sc.toFixed(1)}/10<br>${tx}</div>`}const _t=tick;tick=function(){_t();botTick();updBots();if(S.cmEnd&&S.week>=S.cmEnd){S.cm=1;S.cmEnd=0}if(S.week%20==7&&Math.random()<.8)randEvent()};
+function dev(){if(S.money<FEE)return toast('Недостатньо коштів: '+fm(FEE));spd(0);const E=$('#dv'),st=['🎨 Дизайн','💻 Програмування','🏭 Виробництво копій'];
+E.innerHTML='<h1>РОЗРОБКА ПРИСТРОЮ</h1>'+st.map((s,i)=>`<div class="stg"><div class="row"><span>${s}</span><b id="sp${i}">0%</b></div><div class="bar" style="height:14px"><i id="sb${i}"></i></div></div>`).join('')+'<div class="mu" id="rpl" style="margin-top:12px">+0 RP</div>';E.classList.add('show');
+let s=0,p=0,g=0;const iv=setInterval(()=>{p=Math.min(100,p+4);$('#sb'+s).style.width=p+'%';$('#sp'+s).textContent=p+'%';if(p%20==0){S.rp++;g++;updHud();set('rpl','+'+g+' RP ⭐');snd(800+g*40,.08)}if(p>=100){s++;p=0;sPart();if(s>2){clearInterval(iv);setTimeout(()=>{E.classList.remove('show');mode('hub');release()},500)}}},100)}
+function offerInterview(nm,r){news('📰','У ВАС ХОЧУТЬ ВЗЯТИ ІНТЕРВ’Ю','Усі стрічки новин пишуть про «'+nm+'». Телебачення пропонує вам вийти на сцену — журналісти підготували гострі запитання. Вдала відповідь додасть фанатів, а необережна може коштувати репутації. Погоджуєтесь?',[['🎙 Погодитись',()=>interview(nm,r)],['Відмовитись',()=>{S.fans=Math.max(100,S.fans-100);updHud();toast('Преса розчарована відмовою (−100 фанатів)')}]])}
+function interview(nm,r){if(S.speed)S.sp0=S.speed;spd(0);const iv=$('#iv'),QS=['Чому «'+nm+'» коштує '+fm(cfg.price)+'?','Чи правда, що виробництво мало серйозні проблеми?','Що ви скажете про конкурентів?','Вас звинувачують у копіюванні чужих ідей. Що відповісте?','Скільки насправді коштує виробництво цього телефону?','Які у вас плани на наступний рік?'];
+iv.innerHTML='<div class="cone" style="left:8%"></div><div class="cone" style="right:22%"></div><div id="aud">'+Array.from({length:12},(_,i)=>`<i style="height:${14+(i*7)%9}vh;opacity:${.55+(i%3)*.15}"></i>`).join('')+'</div><div id="qb"></div><div class="hand" data-h="0" style="left:6%"><b>🎤</b></div><div class="hand" data-h="1" style="left:34%"><b>🎤</b></div><div id="ans"></div>';iv.classList.add('show');
+let n=0,Q,pk;function round(){n++;if(n>3){iv.classList.remove('show');spd(S.sp0);return news('🎙','ІНТЕРВ’Ю ЗАВЕРШЕНО','Ваші слова обговорюють усі медіа. Фанатів зараз: '+S.fans.toLocaleString('uk-UA')+'.')}
+const a=Math.floor(Math.random()*QS.length);Q=[QS[a],QS[(a+1+Math.floor(Math.random()*(QS.length-1)))%QS.length]];pk=0;$('#ans').innerHTML='';$('#qb').innerHTML='🎙 <b>Питання '+n+' з 3.</b> Оберіть мікрофон журналіста — натисніть на один із двох.'}
+function fin(a){let tx;if(a=='h'){S.fans+=r.rating>=6?300:120;tx=r.rating>=6?'Ви відверто розповіли про сильні й слабкі сторони. Зал оплесками оцінив щирість (+300 фанатів).':'Ви чесно визнали недоліки. Частина публіки поважає відвертість (+120 фанатів).'}
+else if(a=='m'){S.fans+=150;tx='Скромна відповідь без гучних обіцянок залишила приємне враження (+150 фанатів).'}
+else if(Math.random()<.55){S.fans+=700;S.money+=50000;tx='Блеф спрацював! Соцмережі вибухнули, замовлення зростають (+700 фанатів, +$50 000).'}
+else{S.fans=Math.max(100,S.fans-500);S.money-=80000;tx='Журналісти викрили брехню — скандал! (−500 фанатів, −$80 000).'}
+$('#qb').innerHTML+='<hr style="border-color:var(--b)"><p style="margin:6px 0 0">'+tx+'</p>';$('#ans').innerHTML='';updHud();setTimeout(round,3200)}
+iv.onclick=e=>{const h=e.target.closest('.hand');if(h&&!pk){pk=1;sClick();$('#qb').innerHTML='<b>Журналіст:</b> «'+Q[h.dataset.h]+'»';$('#ans').innerHTML='<button data-a="h" style="background:#16a34a">😇 Відповісти чесно</button><button data-a="m" style="background:#2563eb">🙂 Відповісти скромно</button><button data-a="l" style="background:#dc2626">🤥 Відповісти брехливо</button>';return}
+const a=e.target.closest('[data-a]');if(a&&pk==1){pk=2;sClick();fin(a.dataset.a)}};round()}
+TIPS[1]='🔴 Натисніть червоний «+» справа й оберіть «Телефон»: ліворуч розділи, посередині 3D-модель, праворуч вибір деталей. Внизу — технології, ринок і новини.';TIPS[2]='🛠 Коли пристрій готовий, натисніть «РОЗРОБКА»: дизайн → програмування → виробництво. Далі — новини, інтерв’ю та продажі. Час стартує після першого релізу.';
+S.unr=[];S.nextComp=1e9;badge();document.body.insertAdjacentHTML('beforeend',"<div id='ttl'><div style='font-size:min(9vh,44px);font-weight:800;letter-spacing:.08em'>📱 DEVICES TYCOON 3D</div><div class='mu' style='margin-top:8px'>Натисніть червоний «+» справа, щоб створити пристрій</div><div id='rivals' style='width:min(440px,62vw);margin:18px auto 0;text-align:left'></div></div>");mode('hub');spd(0);updBots();updHud();updSales();upd();
+let seen=false;try{seen=localStorage.getItem('dt3d')}catch(e){}if(!seen){$('#tut').classList.add('show');tip(0)}
+</script><script>
+const SET=(()=>{try{return JSON.parse(localStorage.getItem('dt3d_set')||'{}')}catch(e){return{}}})();if(SET.gfx==null)SET.gfx=2;const LANG=SET.lang||'uk',en=LANG=='en',L=(u,e)=>en?e:u,saveSet=()=>{try{localStorage.setItem('dt3d_set',JSON.stringify(SET))}catch(e){}};
+const G={on:0,mo:0,pv:0},K=['money','rp','fans','week','mon','rel','gen','comp','cm','cmEnd','speed'],hasSave=()=>{try{return !!localStorage.getItem('dt3d_save')}catch(e){return false}};
+let startNew=false;try{if(localStorage.getItem('dt3d_new')){localStorage.removeItem('dt3d_new');startNew=true}}catch(e){}
+function save(){try{const s={};K.forEach(k=>s[k]=S[k]);s.speed=G.mo?G.pv:S.speed;s.unl=[...S.unl];s.log=S.log.slice(-30);localStorage.setItem('dt3d_save',JSON.stringify({S:s,cfg,B:BOTS}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('dt3d_save'));K.forEach(k=>{if(d.S[k]!==undefined)S[k]=d.S[k]});S.unl=new Set(d.S.unl);S.log=d.S.log||[];Object.assign(cfg,d.cfg);d.B.forEach((b,i)=>BOTS[i]&&Object.assign(BOTS[i],b));S.nextComp=1e9;build();updHud();updSales();upd();updBots();render();G.pv=S.speed;spd(0);return true}catch(e){return false}}
+setInterval(()=>{if(G.on&&!G.mo)save()},3000);addEventListener('pagehide',()=>{if(G.on)save()});
+function applyGfx(g){const d=devicePixelRatio;ren.setPixelRatio(g==0?1:g==1?Math.min(d,1.5):Math.min(d,2));ren.shadowMap.enabled=g>0;key.castShadow=g>0;key.shadow.mapSize.set(g==2?2048:512,g==2?2048:512);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize()}
+document.head.insertAdjacentHTML('beforeend',`<style>#mm{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#1b2a55,#05070c 75%)}#mm.show{display:flex}.mbox{width:min(400px,92vw);padding:22px;max-height:94vh;overflow:auto}#mm .btn.big{margin-top:10px}#mm .btn small{color:inherit;opacity:.7}</style>`);
+document.body.insertAdjacentHTML('beforeend',`<div id='mm'></div>`);
+const mb=document.createElement('button');mb.className='btn gl';mb.id='mn';mb.textContent='☰ Меню';$('#tools').prepend(mb);mb.onclick=()=>{sClick();showMenu()};
+function showMenu(v){v=v||'main';if(G.on)save();if(!G.mo){G.mo=1;G.pv=S.speed;spd(0)}const hs=hasSave(),LG=[['uk','Українська',1],['en','English',1],['ru','Русский'],['de','Deutsch'],['pl','Polski'],['es','Español'],['fr','Français']];let h;
+if(v=='main')h=`<div class='gl mbox'><div style='font-size:min(8vh,40px);font-weight:800;letter-spacing:.08em;text-align:center'>📱 DEVICES TYCOON 3D</div><div class='mu' style='text-align:center;margin:4px 0 16px'>${L('Створи свою технологічну імперію','Build your tech empire')}</div>${hs?`<button class='btn on big' data-m='cont'>▶ ${L('Продовжити','Continue')}</button>`:''}<button class='btn big ${hs?'':'on'}' data-m='new'>🆕 ${L('Нова гра','New game')}</button><button class='btn big' data-m='set'>⚙ ${L('Налаштування','Settings')}</button></div>`;
+else h=`<div class='gl mbox'><h3 style='margin:0 0 6px'>⚙ ${L('Налаштування','Settings')}</h3><h4>${L('Графіка','Graphics')}</h4><div class='grid3'>${[L('Низька','Low'),L('Середня','Medium'),L('Висока','High')].map((t,i)=>`<button class='btn ${SET.gfx==i?'on':''}' data-g='${i}'>${t}</button>`).join('')}</div><h4>${L('Мова','Language')}</h4><div class='grid'>${LG.map(l=>`<button class='btn ${LANG==l[0]?'on':''}' data-l='${l[0]}' ${l[2]?'':'disabled'}>${l[1]}${l[2]?'':`<br><small>${L('в розробці','in development')}</small>`}</button>`).join('')}</div><button class='btn big' data-m='back'>← ${L('Назад','Back')}</button></div>`;
+$('#mm').innerHTML=h;$('#mm').classList.add('show')}
+function closeMenu(){$('#mm').classList.remove('show');G.mo=0;spd(G.pv)}
+function startGame(){G.on=1;closeMenu();mode('hub');if(!seen){$('#tut').classList.add('show');tip(0)}}
+$('#mm').onclick=e=>{const b=e.target.closest('button');if(!b)return;sClick();const m=b.dataset.m;
+if(m=='cont'){if(!G.on){if(!load())return toast(L('Не вдалося завантажити збереження','Could not load the save'));G.on=1}closeMenu()}
+else if(m=='new'){if(hasSave()&&!b.dataset.s){b.dataset.s=1;b.textContent=L('⚠ Точно? Прогрес буде стерто','⚠ Sure? Progress will be erased');return}try{localStorage.removeItem('dt3d_save')}catch(x){}if(G.on){try{localStorage.setItem('dt3d_new','1')}catch(x){}location.reload()}else startGame()}
+else if(m=='set')showMenu('set');else if(m=='back')showMenu('main');
+else if(b.dataset.g!=null){SET.gfx=+b.dataset.g;saveSet();applyGfx(SET.gfx);showMenu('set')}
+else if(b.dataset.l&&b.dataset.l!=LANG){SET.lang=b.dataset.l;saveSet();if(G.on)save();location.reload()}};
+const D='Баланс|Balance;Очки технологій|Research points;Фанати|Fans;Дата|Date;Скинути камеру|Reset camera;Звук вимкнено|Sound off;Звук|Sound;Меню|Menu;Зараз у моді:|Trending now:;Технології|Technology;Ринок|Market;Новини|News;Корпус|Body;Камери|Cameras;Камера|Camera;Залізо|Hardware;Ціна|Price;Наука|Science;Товщина|Thickness;Розмір екрана|Screen size; мм| mm;Матеріал|Material;Колір|Color;Метал|Metal;Скло|Glass;Чорний матовий|Matte black;Неоновий синій|Neon blue;Золотий|Gold;Титан|Titanium;Смарагд|Emerald;Рожевий|Pink;Кількість об’єктивів|Number of lenses;Блок камер|Camera module;Острівець|Island;Вертикальний|Vertical;Вирізи екрана|Screen cutouts;Головний сенсор|Main sensor;Чубчик|Notch;Безрамковий|Bezel-less;Класичний виріз|Classic cutout;Сучасний виріз|Modern cutout;Мінімум рамок, екран до краю|Minimal bezels, edge-to-edge screen;Сенсор|Sensor;Мп|MP;Процесор|Processor;Екран|Display;Акумулятор|Battery;Оперативна пам’ять|RAM;Пам’ять|Storage;Операційна система|Operating system;Продуктивність|Performance;Оновлення|Refresh;Гц|Hz;ГБ|GB;мАг|mAh;Базові функції|Basic features;Оптимізація та гарний інтерфейс|Optimization and a nice UI;Вбудований ШІ-асистент|Built-in AI assistant;Потрібне дослідження|Research required;Потужність|Power;Дизайн|Design;Автономність|Battery life;Собівартість|Unit cost;Прогноз оцінки|Predicted rating;Роздрібна ціна|Retail price;Прибуток з одного телефона|Profit per phone;«Справедлива» ціна|“Fair” price;Запуск виробництва|Production launch;ціна кусається|overpriced;вигідна ціна|good value;ціна адекватна|fair price;Очки технологій + гроші відкривають нові деталі. Дохід: +3 RP щомісяця та бонус за вдалий реліз.|Research points + money unlock new parts. Income: +3 RP per month plus a bonus for a good release.;Дослідити|Research;Відкрито|Unlocked;РОЗРОБКА ПРИСТРОЮ|DEVICE DEVELOPMENT;РОЗРОБКА|DEVELOP;Назад|Back;Закрити|Close;Продовжити|Continue;Далі|Next;Грати!|Play!;Навчання|Tutorial;Програмування|Programming;Виробництво копій|Mass production;Телефон|Phone;Планшет|Tablet;Ноутбук|Laptop;Навушники|Headphones;Годинник|Watch;Недостатньо коштів: |Not enough funds: ;Недостатньо RP або коштів|Not enough RP or funds;Технологію відкрито!|Technology unlocked!;Спершу дослідіть у вкладці «Наука»|Research it in the Science tab first;— ця категорія зʼявиться в наступному оновленні|— this category is coming in a future update;Натисніть червоний «+» справа, щоб створити пристрій|Press the red “+” on the right to create a device;Компанії-конкуренти (боти)|Rival companies (bots);Ваша компанія|Your company;ще немає релізу|no release yet;Тренд: |Trend: ;Ціни на деталі|Parts prices;дефіцит|shortage;знижені|lowered;стабільні|stable;Частка ринку|Market share;Тиск конкурентів|Competitor pressure;потужні камери та тонкий корпус|powerful cameras and a thin body;автономність та продуктивність|battery life and performance;ігрові флагмани: потужність і яскравий екран|gaming flagships: power and a bright display;стильний дизайн понад усе|stylish design above all;Продажі|Sales;тиждень|week; шт| pcs;Продано|Sold;Прибуток|Profit;Ще немає релізів. Зберіть телефон і випустіть його!|No releases yet. Build a phone and launch it!;Презентація:|Presentation:;Смартфоноцінювач і перші покупці діляться враженнями…|The phone reviewer and first buyers share their impressions…;Підсумкова оцінка|Final rating;Смартфоноцінювач|Phone reviewer;Перший покупець|First buyer;Перша покупчиня|First buyer;Олексій|Alex;Марина|Marina;Данило|Daniel;Софія|Sophie;Плюси:|Pros:;Мінуси:|Cons:;Вердикт:|Verdict:;беззаперечна рекомендація до купівлі.|a clear recommendation to buy.;гідний варіант, якщо вам підходить ціна.|a decent choice if the price suits you.;краще зачекати знижок або наступного покоління.|better wait for discounts or the next generation.;виглядає дуже стильно, усі питають, що це за модель|looks very stylish, everyone asks what model it is;усе літає, ігри без жодних лагів|everything flies, games run without lag;фото виходять просто супер|photos come out simply great;заряду вистачає на дві доби|the battery lasts two days;, але |, but ;дизайн міг би бути свіжішим|the design could be fresher;інколи підгальмовує|it sometimes lags;камера в темряві слабка|the camera is weak in the dark;до вечора батарея сідає|the battery dies by evening; За такі гроші очікував більшого.| Expected more for this money.; А ціна — просто подарунок!| And the price is a steal!;Почати продажі|Start sales;НОВИЙ ТРЕНД|NEW TREND;ДЕФІЦИТ ЧИПІВ|CHIP SHORTAGE;ЧИПИ ПОДЕШЕВШАЛИ|CHIPS GOT CHEAPER;ВІРУСНЕ ВІДЕО|VIRAL VIDEO;ПРЕДСТАВИЛА|UNVEILED;СКАНДАЛ|SCANDAL;Компанія |The company ; випустила | released ;У ВАС ХОЧУТЬ ВЗЯТИ ІНТЕРВ’Ю|YOU ARE INVITED TO AN INTERVIEW;ІНТЕРВ’Ю ЗАВЕРШЕНО|INTERVIEW OVER;Погодитись|Accept;Відмовитись|Decline;Відповісти чесно|Answer honestly;Відповісти скромно|Answer modestly;Відповісти брехливо|Answer with a lie;Журналіст:|Reporter:;Питання|Question; з 3.| of 3.;Оберіть мікрофон журналіста — натисніть на один із двох.|Pick a reporter’s microphone — click one of the two.;Поверніть пристрій горизонтально|Rotate your device to landscape';
+if(en){document.documentElement.lang='en';MN.splice(0,12,'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');const DICT=[],cp=s=>s[0].toUpperCase()+s.slice(1);D.split(';').forEach(p=>{const[a,b]=p.split('|');if(!a)return;DICT.push([a,b]);if(cp(a)!==a)DICT.push([cp(a),cp(b)])});DICT.sort((x,y)=>y[0].length-x[0].length);
+const tr=s=>{for(const[a,b]of DICT)if(s.includes(a))s=s.split(a).join(b);return s},trT=n=>{const s=tr(n.data);if(s!==n.data)n.data=s},walk=r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trT(n)};
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type=='characterData')trT(m.target);else m.addedNodes.forEach(a=>a.nodeType==3?trT(a):a.nodeType==1&&walk(a))})).observe(document.body,{childList:true,characterData:true,subtree:true});walk(document.body);document.querySelector('[data-d="2"] small').textContent='OS';document.querySelector('[data-d="4"] small').textContent='PC'}
+$('#tut').classList.remove('show');applyGfx(SET.gfx);if(startNew)startGame();else showMenu();
+</script></body></html>
